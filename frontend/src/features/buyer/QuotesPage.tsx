@@ -41,7 +41,8 @@ function QuotesWorkspace({ data }: { data: BuyerQuotesData }) {
   const review = data.quotations.find(entry => entry.quote.id === reviewId) ?? null;
   return <>
     <PageHeader title="Compare quotations" description={data.job.title} action={demo ? <StatusBadge tone="warning">Demo quotations</StatusBadge> : undefined} />
-    <JobWorkspaceNav jobId={data.job.id} />
+    <JobWorkspaceNav jobId={data.job.id} /><JobRequirementSummary job={data.job} />
+    {range && <section aria-label="Quotation range"><dl className="buyer-offer-summary"><div><dt>Quoted amount range / INR</dt><dd>{moneyLabel(range.min)} to {moneyLabel(range.max)}</dd></div><div><dt>Earliest delivery commitment</dt><dd>{dateLabel(range.earliest)}</dd></div><div><dt>Latest delivery commitment</dt><dd>{dateLabel(range.latest)}</dd></div></dl><p className="mb-6 text-xs text-muted-foreground">All listed statuses included. Delivery dates are commitments, not calculated lead times. Compare status and terms before reviewing an offer.</p></section>}
     <div className="mb-6 rounded-lg border border-accent bg-accent/10 p-4 text-sm leading-relaxed">{data.awardBlocker}</div>
     {!rows.length ? <EmptyState title="No quotations yet" description="Invite eligible workshops to review this brief. Quotations will appear here when available." action={<Button asChild variant="outline"><Link to={'/buyer/jobs/' + encodeURIComponent(data.job.id) + '/matches'}>View workshop matches</Link></Button>} /> : <>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
@@ -67,7 +68,7 @@ function QuotesWorkspace({ data }: { data: BuyerQuotesData }) {
       {selected.length > 0 && <section id="quote-comparison" tabIndex={-1} aria-labelledby="comparison-heading" className="buyer-comparison mt-8 scroll-mt-6">
         <h2 id="comparison-heading" className="mb-5 text-xl font-semibold">Selected quotation comparison</h2>
         <div className={selected.length === 1 ? 'grid max-w-xl gap-4' : selected.length === 2 ? 'grid items-stretch gap-4 md:grid-cols-2' : 'grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3'}>{selected.map(entry => <article key={entry.quote.id} aria-label={'Compare ' + entry.workshop.name} className="min-w-0 rounded-lg border bg-card p-5">
-          <h3 className="text-lg font-semibold">{entry.workshop.name}</h3><p className="mt-2 text-xs text-muted-foreground">{placeLabel(entry.workshop.location)}</p>
+          <h3 className="text-lg font-semibold">{entry.workshop.name}</h3>{selectedRange && <p className="buyer-offer-difference">{entry.quote.amount === selectedRange.min ? 'Lowest amount among selected offers.' : moneyLabel(entry.quote.amount - selectedRange.min) + ' above the lowest selected amount.'} {entry.quote.estimatedDelivery === selectedRange.earliest ? 'Earliest delivery among selected offers.' : 'Delivery later than ' + dateLabel(selectedRange.earliest) + '.'} Compare terms and status; this is not an award recommendation.</p>}<p className="mt-2 text-xs text-muted-foreground">{placeLabel(entry.workshop.location)}</p>
           <dl className="mt-5 divide-y text-sm">{[
             ['Amount (INR)', moneyLabel(entry.quote.amount)], ['Delivery', dateLabel(entry.quote.estimatedDelivery)],
             ['Status', quoteLabels[entry.quote.status]], ['Capabilities', entry.workshop.capabilities.join(', ')],

@@ -7,7 +7,7 @@ import { EmptyState, ErrorState } from '@/components/feedback';
 import { useAuth } from '@/features/auth/context';
 import { useBuyerDashboard } from './queries';
 import { useServices } from '@/app/services';
-import { dashboardStats, dateLabel, filterJobs, jobStatuses, upcomingJobs } from './model';
+import { dashboardStats, dateLabel, moneyLabel, filterJobs, jobStatuses, upcomingJobs } from './model';
 import { JobsTable } from './JobsTable';
 import { BuyerLoading } from './BuyerLoading';
 

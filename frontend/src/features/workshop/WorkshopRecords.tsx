@@ -149,8 +149,12 @@ export function WorkshopRecords({ data, section, invitationId, orderId }: { data
     <p className="text-sm text-muted-foreground">Published capacity is shown per source window and unit. Utilization and availability percentages are not supplied.</p>
   </div>;
   if (section === 'settings') return <div className="space-y-6"><Facts rows={[[ 'Account', data.account.name ], ['Email', data.account.email], ['Account ID', data.account.id], ['Role', data.account.role], ['Workshop', profile.name], ['Workshop ID', profile.id], ['Notification preferences', 'Not supported by the shared contract']]} /><LiveAccount /></div>;
-  if (section === 'dashboard') return <div className="space-y-6">
-    <h2 className="text-lg font-semibold">{profile.name}</h2>
+  if (section === 'dashboard') {
+    const opportunities = data.invitations.filter(row => row.actions.respond || row.actions.submitQuote);
+    const attention = data.orders.filter(row => row.order.qcStatus === 'REWORK' || row.order.qcStatus === 'PENDING' || row.inspections.some(item => item.decision === 'REWORK' || item.decision === 'PENDING'));
+    const activity = data.orders.flatMap(row => row.inspections.flatMap(inspection => inspection.history.map(record => ({ orderId: row.order.id, record })))).sort((a, b) => b.record.submittedAt.localeCompare(a.record.submittedAt)).slice(0, 4);
+    return <div className="space-y-6">
+    <div><p className="kl-micro mb-3 text-primary">Your manufacturing workshop</p><h2 className="role-intro">{profile.name}</h2></div>
     <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">{[
       ['Total invitations', data.summary.invitations], ['Submitted quotations', data.summary.submittedQuotes],
       ['Active orders', data.summary.activeOrders], ['Pending inspections', data.summary.pendingInspections],

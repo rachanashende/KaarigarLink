@@ -54,7 +54,7 @@ function MatchesWorkspace({ data }: { data: BuyerMatchesData }) {
   const eligible = data.results.filter(result => result.match.eligibility.eligible);
   return <>
     <PageHeader title="Workshop matches" description={data.job.title} />
-    <JobWorkspaceNav jobId={data.job.id} />
+    <JobWorkspaceNav jobId={data.job.id} /><JobRequirementSummary job={data.job} />
     <p className="mb-5 text-sm text-muted-foreground">{eligible.length} eligible workshops · {data.source === 'snapshot' ? 'Scores recorded when each invitation was sent (the job is no longer open, so matching is not recalculated)' : data.source === 'live' ? 'Matching calculated now from current workshop data' : 'Demo recommendations with match explanations'}</p>
     {feedback && <div ref={feedbackRef} tabIndex={-1} role="status" className="mb-6 rounded-lg border border-primary/30 bg-secondary p-4 text-sm text-primary">{feedback}</div>}
     {!eligible.length && <div className="mb-6"><EmptyState title="No eligible workshop matches" description="No eligible recommendations were returned for this job. Check your capability and delivery requirements, or post a revised brief. " action={<Button asChild variant="outline"><Link to={'/buyer/jobs/' + encodeURIComponent(data.job.id)}>Review job brief</Link></Button>} /></div>}
